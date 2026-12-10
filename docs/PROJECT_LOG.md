@@ -217,3 +217,12 @@ pdf web OK; photo Linux OK. **Not verified:** photo Windows, vector+photo macOS 
 - **Conflicts:** desktop `Cargo.toml` and `main.rs` (licence gate re-inserted before the window setup); `header.rs`, `import_mode.rs`, `sequence_settings.rs` taken from upstream (all three were rewritten). Discussions button removed again from the new header; upstream's new import screen has no community buttons.
 - **Lost for now:** the New Sequence quick presets (Reel/YouTube/Square/Podcast): upstream rebuilt that dialog as a declarative form; to be redone against the new form.
 - Not compiled yet: build request 9 (web film) and desktop-check request 3 (Windows film).
+- Film result: web.yml run #20 green and deployed; check.yml #3: film compiles on Windows (the run is red only because apt failed in the Linux job of the licence crate; apt now retries).
+- `tools/import_upstream.py <app> <import-commit>` now does the whole procedure (import commits: film 4ff9877, pdf 0430adf, photo 51230df, vector 5ad1a40). It leaves merge conflicts and "new upstream art" for manual handling (nightly icons are replaced by copies of ours).
+
+## 2026-12-10/11 — PDF, Photo and Vector updated to upstream
+- **PDF → deb20c39 (1,866 commits):** conflicts in desktop `main.rs` (licence gate kept before the new nightly-session code) and `chrome.rs` (upstream's; Discussions button removed again).
+- **Photo → 3e8666f8 (10,533 commits):** upstream now reads the frame clock with `web_time` itself, so our `tick_without_clock` patch is dropped (frame.rs, save.rs, prefs_ui.rs = upstream). The three preview dialogs still import `std::time::Instant` upstream: switched to `web_time` again. Home rail footer keeps only "Website". index.html keeps bridge.js.
+- **Vector → f91eed9c (11,726 commits):** `tooling.rs`, `canvas/tests.rs`, `chrome.rs`, `canvas/home.rs` = upstream; `dialogs/about.rs` removed upstream. Discussions button and Home community links removed again. Wheel-zoom default (prefs.rs) merged cleanly.
+- **Lost for now:** Vector's "Direct Selection moves/scales whole text and images" patch (upstream rewrote tool lending; never confirmed by the user on screen) and Film's quick presets.
+- Not compiled yet: web build request 10 and desktop-check request 4 (vector, photo, pdf).

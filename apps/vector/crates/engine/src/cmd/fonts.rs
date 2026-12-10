@@ -5,10 +5,10 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;
 
+use craft_geom::Rect;
 use serde_json::{Value, json};
 use vectorcraft_color::Paint;
 use vectorcraft_doc::{AppearanceItem, Document, Node, NodeId, NodeKind, TextKind, TextObject, TextRun};
-use vectorcraft_geom::Rect;
 
 use super::panelcmds::listed_artboards;
 use super::select::on_artboard;
@@ -484,10 +484,17 @@ pub(super) fn used_fonts(d: &Document) -> BTreeSet<UsedFont> {
 /// in `art` (art read from a file, its resources in `d`), the type in opacity masks included. The
 /// pattern being edited is read from the editing layer only.
 pub(super) fn art_fonts(d: &Document, art: &[Node]) -> BTreeSet<UsedFont> {
+    fonts_of(d, art, false)
+}
+
+/// [`art_fonts`]; `drawn`: only those the type is drawn in, not the fonts of runs drawn in a font
+/// their file carried ([`in_file_fonts`]).
+fn fonts_of(d: &Document, art: &[Node], drawn: bool) -> BTreeSet<UsedFont> {
     let mut fonts = BTreeSet::new();
     let mut add = |n: &Node| {
         if let NodeKind::Text(t) = &n.kind {
-            fonts.extend(t.runs.iter().flat_map(run_fonts));
+            let file = if drawn { in_file_fonts(t) } else { vec![] };
+            fonts.extend(t.runs.iter().filter(|r| !file.contains(&(r.style.font_family.as_str(), r.style.font_style.as_str()))).flat_map(run_fonts));
         }
     };
     let patterns = d.patterns.iter().filter(|p| !pattern_being_edited(d, &p.name)).flat_map(|p| p.art.iter().map(|a| &**a));
@@ -659,21 +666,25 @@ impl<'a> Printed<'a> {
             }
         }
         match &n.kind {
-            NodeKind::Text(_) => {
+            NodeKind::Text(t) => {
                 if overflows && self.own {
                     self.overflow.insert(n.id);
                 }
                 if overflows && let (Some(p), Some(owner)) = (&mut self.preflight, self.owner) {
                     p.overflow.insert(owner);
                 }
+                let file = in_file_fonts(t);
                 for r in runs {
-                    let fonts = run_fonts(r);
-                    if let (Some(p), Some(owner)) = (&mut self.preflight, self.owner) {
-                        for font in &fonts {
-                            p.fonts.entry(font.clone()).or_default().insert(owner);
+                    // Drawn in a font its file carried: printed as the file drew it.
+                    if !file.contains(&(r.style.font_family.as_str(), r.style.font_style.as_str())) {
+                        let fonts = run_fonts(r);
+                        if let (Some(p), Some(owner)) = (&mut self.preflight, self.owner) {
+                            for font in &fonts {
+                                p.fonts.entry(font.clone()).or_default().insert(owner);
+                            }
                         }
+                        self.fonts.extend(fonts);
                     }
-                    self.fonts.extend(fonts);
                     // Inline graphics draw their symbols' art.
                     if let Some(art) = r.inline.as_ref().filter(|_| draws_inline(r)) {
                         self.symbol(&art.symbol);
@@ -757,14 +768,23 @@ fn drawn_runs(t: &vectorcraft_doc::TextObject) -> (Vec<&TextRun>, bool) {
 
 /// What an export that draws type (as outlines, embedded fonts or pixels) says when `d` uses font
 /// families that aren't available (their type is drawn in the fallback font, not the font it
-/// names) or styles that its family doesn't have (the closest style is drawn).
+/// names) or styles that its family doesn't have (the closest style is drawn). Type drawn in a
+/// font its file carried isn't substituted.
 pub(super) fn substitution_warning(d: &Document) -> Option<String> {
-    substitution_warning_of(used_fonts(d))
+    substitution_warning_of(fonts_of(d, &[], true))
+}
+
+/// The families and styles of the runs of `t` drawn in a font its file carried
+/// ([`vectorcraft_text::FontDb::file_faces`]): drawn as the file drew them, not in a substitute,
+/// though the font they name isn't available.
+fn in_file_fonts(t: &vectorcraft_doc::TextObject) -> Vec<(&str, &str)> {
+    let faces = vectorcraft_text::FontDb::global().file_faces(t);
+    t.runs.iter().zip(faces).filter(|(_, f)| f.is_some()).map(|(r, _)| (r.style.font_family.as_str(), r.style.font_style.as_str())).collect()
 }
 
 /// [`substitution_warning`] for type set in `fonts`.
 pub(super) fn substitution_warning_of(fonts: BTreeSet<UsedFont>) -> Option<String> {
-    substitutions(fonts, ("were written", "was drawn"))
+    substitutions(vectorcraft_text::FontDb::global(), fonts, ("were written", "was drawn"))
 }
 
 /// The font (family, style, version) of character style `st`.
@@ -776,32 +796,40 @@ pub(super) fn font_of(st: &vectorcraft_doc::CharStyle) -> UsedFont {
 /// fonts they set type in (`fonts`) don't draw it: the family isn't available (the fallback font
 /// is drawn) or doesn't have that style (its closest style is drawn). `None` when all draw it.
 pub(super) fn set_font_warning(fonts: BTreeSet<UsedFont>) -> Option<String> {
-    substitutions(fonts, ("are drawn", "is drawn"))
+    substitutions(vectorcraft_text::FontDb::global(), fonts, ("are drawn", "is drawn"))
 }
 
 /// The warning for type set in `fonts`, with the verbs `written` and `drawn` (an export's are
 /// `were written` and `was drawn`).
-fn substitutions(fonts: BTreeSet<UsedFont>, (written, drawn): (&str, &str)) -> Option<String> {
-    let db = vectorcraft_text::FontDb::global();
-    let mut missing: Vec<String> = Vec::new();
+fn substitutions(db: &vectorcraft_text::FontDb, fonts: BTreeSet<UsedFont>, (written, drawn): (&str, &str)) -> Option<String> {
+    let mut missing: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+    let mut undrawn = BTreeSet::new();
     let mut styles: BTreeSet<String> = BTreeSet::new();
     for (family, style, _) in fonts {
         match db.resolve(&family, &style) {
-            None | Some((_, vectorcraft_text::FontMatch::Missing)) => missing.push(family),
+            None => {
+                undrawn.insert(family);
+            }
+            Some((face, vectorcraft_text::FontMatch::Missing)) => {
+                missing.entry((face.family.clone(), face.style.clone())).or_default().insert(family);
+            }
             Some((face, vectorcraft_text::FontMatch::Style)) => {
                 styles.insert(format!("{family} {style} {drawn} in {} {}", face.family, face.style));
             }
             Some(_) => {}
         }
     }
-    // Sorted by family: its styles and versions are neighbours.
-    missing.dedup();
     let mut parts = Vec::new();
-    if !missing.is_empty() {
+    for ((family, style), names) in missing {
         parts.push(format!(
-            "fonts that aren't available {written} in the fallback font, {}: {} (install them, or replace them with Find Font)",
-            vectorcraft_text::FALLBACK_FAMILY,
-            missing.join(", ")
+            "fonts that aren't available {written} in the fallback font, {family} {style}: {} (install them, or replace them with Find Font)",
+            names.into_iter().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    if !undrawn.is_empty() {
+        parts.push(format!(
+            "fonts that aren't available could not be drawn: {} (install them, or replace them with Find Font)",
+            undrawn.into_iter().collect::<Vec<_>>().join(", ")
         ));
     }
     if !styles.is_empty() {
@@ -1297,6 +1325,23 @@ fn glyph_categories(_: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"family": face.family, "style": face.style, "categories": categories}))
 }
 
+/// A count of the changes of the fonts every open document may draw in (Refresh Font List), in
+/// every session of the process. A document whose [`vectorcraft_doc::Document::type_measured`] is
+/// another value has type laid out in other fonts ([`Session::poll_fonts`]). It starts at 1, so 0
+/// stays "not measured yet".
+static GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// [`GENERATION`] now.
+pub(crate) fn generation() -> u64 {
+    GENERATION.load(std::sync::atomic::Ordering::Acquire)
+}
+
+/// The fonts every document may draw in changed: every open document's type is measured again
+/// ([`Session::poll_fonts`]).
+fn fonts_changed() {
+    GENERATION.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+}
+
 pub(crate) fn rescan(s: &mut Session, _: &Value) -> Result<Value> {
     let db = vectorcraft_text::FontDb::global();
     #[cfg(not(target_arch = "wasm32"))]
@@ -1304,29 +1349,13 @@ pub(crate) fn rescan(s: &mut Session, _: &Value) -> Result<Value> {
     #[cfg(target_arch = "wasm32")]
     let faces = 0;
     // The canvas redraws type in the fonts available now (renderers lay it out again when the
-    // fonts change), and the bounds follow, also of the type in opacity masks and in the art of
-    // symbols and patterns; that isn't an edit to save. The type in art is laid out first, and the
-    // inline graphics of the type on the layers then take the new bounds of their symbols' art.
-    for d in &mut s.docs {
-        let mut texts = vec![];
-        d.doc.walk(|n| {
-            if matches!(n.kind, NodeKind::Text(_)) {
-                texts.push(n.id);
-            }
-        });
-        if !texts.is_empty() || !art_texts_of(&d.doc).is_empty() {
-            d.change_unsaved(|doc| {
-                let doc = std::sync::Arc::make_mut(doc);
-                edit_art_texts_of(doc, &|_| true, &mut refresh_bounds);
-                doc.resolve_inline_art_with(&mut refresh_bounds);
-                for id in texts {
-                    if let Some(NodeKind::Text(t)) = doc.node_mut(id).map(|n| &mut n.kind) {
-                        refresh_bounds(t);
-                    }
-                }
-            });
-        }
-        d.revision += 1;
+    // fonts change), and the bounds follow: the type of every open document is laid out again now,
+    // a step of `command.batch` after this one reading it so, and that of every state that comes
+    // back later (Undo, Redo, a canceled preview) once it is current.
+    fonts_changed();
+    // The Type tool takes the text that flowed as it is now, as no edit of its own or a command's.
+    if s.measure_type_in_fonts_now(false).0 {
+        s.notify_text_tool("text.relayout");
     }
     Ok(json!({ "families": db.menu_family_list().len(), "faces": faces }))
 }
@@ -2330,6 +2359,58 @@ mod tests {
 mod open_tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn substitution_warnings_name_the_resolved_face_without_replacing_the_source() {
+        use kurbo::Shape;
+        use vectorcraft_doc::CharStyle;
+        use vectorcraft_text::{FALLBACK_FAMILY, FileFontInfo, FileGlyph, FontDb, FontMatch, build_file_font};
+
+        let db = FontDb::with_font_dirs(vec![]);
+        for (family, style) in [("Liberation Sans", "Regular"), ("Liberation Sans", "Bold"), ("Warning Style Control", "Regular")] {
+            let info = FileFontInfo { family: family.into(), style: style.into(), ..Default::default() };
+            let glyph = FileGlyph { ch: 'x', outline: Rect::new(0.0, 0.0, 500.0, 700.0).to_path(0.1), advance: 600.0 };
+            assert_eq!(db.add_font(build_file_font(&info, &[glyph]).unwrap()), 1);
+        }
+        for (written, drawn) in [("are drawn", "is drawn"), ("were written", "was drawn")] {
+            for style in ["Regular", "Bold"] {
+                let t = TextObject::point(
+                    kurbo::Point::ZERO,
+                    "x",
+                    CharStyle { font_family: "Arial".into(), font_style: style.into(), ..Default::default() },
+                );
+                let (face, status) = db.resolve("Arial", style).unwrap();
+                assert_eq!((face.family.as_str(), face.style.as_str(), status), ("Liberation Sans", style, FontMatch::Missing));
+                let warning = substitutions(&db, BTreeSet::from([font_of(&t.runs[0].style)]), (written, drawn)).unwrap();
+                assert!(warning.contains(&format!("{written} in the fallback font, Liberation Sans {style}: Arial")), "{warning}");
+                assert!(!warning.contains(FALLBACK_FAMILY), "{warning}");
+                assert_eq!(t.runs[0].style.font_family, "Arial");
+                let saved: TextObject = serde_json::from_str(&serde_json::to_string(&t).unwrap()).unwrap();
+                assert_eq!(font_of(&saved.runs[0].style), ("Arial".into(), style.into(), None));
+                let (face, status) = db.resolve(&saved.runs[0].style.font_family, &saved.runs[0].style.font_style).unwrap();
+                assert_eq!((face.family.as_str(), face.style.as_str(), status), ("Liberation Sans", style, FontMatch::Missing));
+            }
+            let fallback = BTreeSet::from([("No Such Warning Family".into(), "Regular".into(), None)]);
+            let (face, status) = db.resolve("No Such Warning Family", "Regular").unwrap();
+            assert_eq!((face.family.as_str(), status), (FALLBACK_FAMILY, FontMatch::Missing));
+            let warning = substitutions(&db, fallback, (written, drawn)).unwrap();
+            assert!(
+                warning.contains(&format!("{written} in the fallback font, {FALLBACK_FAMILY} {}: No Such Warning Family", face.style)),
+                "{warning}"
+            );
+            let style = BTreeSet::from([("Warning Style Control".into(), "Bold".into(), None)]);
+            let warning = substitutions(&db, style, (written, drawn)).unwrap();
+            assert_eq!(
+                warning,
+                format!(
+                    "font styles that aren't available {written} in the closest style: Warning Style Control Bold {drawn} in Warning Style Control Regular (pick a style the family has)"
+                )
+            );
+            let exact = BTreeSet::from([("Warning Style Control".into(), "Regular".into(), None)]);
+            assert_eq!(substitutions(&db, exact, (written, drawn)), None);
+        }
+    }
+
     #[test]
     fn list_says_how_each_font_resolved() {
         let mut s = Session::new();
@@ -2461,20 +2542,20 @@ mod dirty_tests {
         for i in 0..2000 {
             let art = Node::path(
                 d.alloc_id(),
-                vectorcraft_geom::shapes::rectangle(Rect::new(0.0, 0.0, 1.0, 1.0)),
+                craft_geom::shapes::rectangle(Rect::new(0.0, 0.0, 1.0, 1.0)),
                 vectorcraft_doc::Appearance::basic(Paint::None, Paint::None, 0.0),
             );
             d.symbols.push(vectorcraft_doc::Symbol { dynamic: false, name: format!("Filler {i}"), art: Arc::new(art) });
         }
         let art = Node::path(
             d.alloc_id(),
-            vectorcraft_geom::shapes::rectangle(Rect::new(-10.0, -10.0, 10.0, 10.0)),
+            craft_geom::shapes::rectangle(Rect::new(-10.0, -10.0, 10.0, 10.0)),
             vectorcraft_doc::Appearance::basic(Paint::solid(vectorcraft_color::Color::BLACK), Paint::None, 0.0),
         );
         d.symbols.push(vectorcraft_doc::Symbol { dynamic: false, name: "Mark".into(), art: Arc::new(art) });
         let l = d.layers[0].id;
         for i in 0..300 {
-            let xf = vectorcraft_geom::Affine::translate((f64::from(i % 20) * 10.0, f64::from(i / 20) * 10.0));
+            let xf = craft_geom::Affine::translate((f64::from(i % 20) * 10.0, f64::from(i / 20) * 10.0));
             let mut n = Node::new(d.alloc_id(), NodeKind::SymbolInstance { symbol: "Mark".into(), xf });
             n.appearance.effects.push(vectorcraft_doc::Effect {
                 id: "stylize.dropShadow".into(),
