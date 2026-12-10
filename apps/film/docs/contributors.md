@@ -22,7 +22,7 @@ the AI models named in `Co-Authored-By` trailers.
 
 ## In Tulika Film
 
-- The About window is in `crates/ui-egui/src/panels/dialogs.rs` (Help ▸ About Tulika Film, `app.about`); automation ids `about.tab.*` and `about.credits.*`.
+- The About dialog is in `crates/ui-egui/src/panels/about.rs` (Help ▸ About Tulika Film, `app.about`); it is the framework's `AboutDialog`, and its automation ids come from that dialog.
 
 ## Credit yourself
 
