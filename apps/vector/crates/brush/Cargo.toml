@@ -9,7 +9,7 @@ description = "Tulika Vector brushes: calligraphic, scatter, art, pattern and br
 workspace = true
 
 [dependencies]
-vectorcraft-geom = { workspace = true }
+craft-geom = { workspace = true }
 vectorcraft-color = { workspace = true }
 vectorcraft-doc = { workspace = true }
 kurbo = { workspace = true }

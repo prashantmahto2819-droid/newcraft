@@ -13,12 +13,12 @@ mod measure;
 mod transform;
 mod wand;
 
+use craft_geom::{BezPath, Point, Rect, Shape};
 use vectorcraft_doc::{Document, NodeId, NodeKind};
-use vectorcraft_geom::{BezPath, Point, Rect, Shape};
 
 use crate::{Overlay, Tool};
 
-pub use artboard::ArtboardTool;
+pub use artboard::{ArtboardTool, EDGE_BUTTON_TIP, EDGE_BUTTON_TIP_LOCKED};
 pub use eyedropper::EyedropperTool;
 pub use free::{DistortMode, FreeTransformTool};
 pub use gradient::GradientTool;
@@ -53,7 +53,7 @@ pub const BLUE: [u8; 3] = [0x4a, 0x7c, 0xff];
 
 /// The reference-point target (circle + crosshair) drawn at `p`, `r` in document units.
 pub(crate) fn target_overlays(p: Point, r: f64) -> Vec<Overlay> {
-    let circle = vectorcraft_geom::kurbo::Circle::new(p, r * 0.6).to_path(0.05);
+    let circle = craft_geom::kurbo::Circle::new(p, r * 0.6).to_path(0.05);
     vec![
         Overlay::Path { path: circle, color: CYAN, width: 1.0, dashed: false },
         Overlay::Line { a: Point::new(p.x - r, p.y), b: Point::new(p.x + r, p.y), color: CYAN, dashed: false },
