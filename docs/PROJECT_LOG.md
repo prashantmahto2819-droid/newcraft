@@ -232,4 +232,4 @@ pdf web OK; photo Linux OK. **Not verified:** photo Windows, vector+photo macOS 
 - web.yml #21: photo and pdf built and deployed. **vector failed** in `trunk build`. Cause found by reading the code (logs need sign-in): Trunk's post_build hook runs `cargo xtask web-fonts`, and upstream's `xtask/src/shards.rs` now does `include_str!("../../.github/workflows/ci.yml")`; our import drops `.github`. Fix: keep upstream's `apps/vector/.github/workflows/ci.yml` (nested, GitHub never runs it); `tools/import_upstream.py` restores it automatically.
 - web.yml `trunk build` step now writes the first compiler errors as a public annotation, so failures can be read without signing in.
 - Vector About: community links and the Discussions link removed (`credits.rs::about_info`). Help menu items are still upstream's.
-- Web build request 11 (vector).
+- Web build request 11 (vector): web.yml #22 green and deployed (vector wasm e2ce23f9…). All four apps are now on the newest upstream code, on the web and compile-checked on Windows.
