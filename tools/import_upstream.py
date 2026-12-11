@@ -90,6 +90,11 @@ cur = out("git", "-C", repo, "rev-parse", "--abbrev-ref", "HEAD")
 br = "upstream-" + app
 run("git", "-C", repo, "checkout", "-q", "-B", br, base)
 shutil.rmtree(os.path.join(repo, "apps", app)); shutil.copytree(N, os.path.join(repo, "apps", app))
+# The rebrand drops upstream's .github, but xtask may include_str! its ci.yml (Vector's shards.rs does; the web
+# build's post_build hook compiles xtask). A nested .github is never run by GitHub, so keeping the file is harmless.
+if sp.run(["grep", "-rqs", ".github/workflows/ci.yml", os.path.join(repo, "apps", app, "xtask", "src")]).returncode == 0:
+    os.makedirs(os.path.join(repo, "apps", app, ".github", "workflows"), exist_ok=True)
+    open(os.path.join(repo, "apps", app, ".github", "workflows", "ci.yml"), "w").write(out("git", "-C", up, "show", new + ":.github/workflows/ci.yml") + "\n")
 run("git", "-C", repo, "add", "-A", "apps/" + app)
 run("git", "-C", repo, "commit", "-q", "-m", f"{app}: upstream snapshot {new[:10]} (rebranded), on the original import base")
 run("git", "-C", repo, "checkout", "-q", cur)

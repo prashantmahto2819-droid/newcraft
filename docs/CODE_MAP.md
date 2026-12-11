@@ -84,3 +84,6 @@ frame, color, format (.fcproj), text, time, golden, testkit.
 - platform/web/vendor/fonts/list.json — font files Film web loads at start through window.filmcraft.addFont.
 - platform/web/js/views/admin.js — admin page (users, approval, plans); platform/supabase/migrations/0003_access_control.sql — access rules.
 - platform/desktop/tulika-license — desktop sign-in/device licence crate used by all four desktop apps; .github/workflows/check.yml + .github/desktop-check.request — Windows compile check; platform/web/js/views/link.js — approve a desktop device.
+
+- `tools/import_upstream.py <app> <import-commit>` — updates one app to the newest upstream ArtCraft code (rebrand + 3-way merge into main). Import commits are listed in `docs/PROJECT_LOG.md` (2026-12-10).
+- `apps/vector/.github/workflows/ci.yml` — upstream file kept only because Vector's xtask reads it at compile time; not a workflow of this repo.

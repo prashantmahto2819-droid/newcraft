@@ -67,8 +67,9 @@ pub(crate) fn discord_url(app: &mut VectorcraftApp) -> String {
 
 /// The About tab's contents.
 pub fn about_info(app: &mut VectorcraftApp) -> AboutInfo {
-    let discord = discord_url(app);
-    let links = crate::community::link_urls(app).map(|(label, url)| AboutLink::new(tl!(label), url));
+    // Tulika: no community links in About.
+    let discord = String::new();
+    let links: Vec<AboutLink> = Vec::new();
     let mut built_with =
         tl!("Part of Tulika. MIT OR Apache-2.0. Fonts: Source Sans 3, Inter, JetBrains Mono (OFL). Icons: Lucide (ISC) + Tulika Vector.").to_string();
     // The GPU the window renders with, for bug reports (Preferences › Performance picks it).

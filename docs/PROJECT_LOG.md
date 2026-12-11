@@ -226,3 +226,10 @@ pdf web OK; photo Linux OK. **Not verified:** photo Windows, vector+photo macOS 
 - **Vector → f91eed9c (11,726 commits):** `tooling.rs`, `canvas/tests.rs`, `chrome.rs`, `canvas/home.rs` = upstream; `dialogs/about.rs` removed upstream. Discussions button and Home community links removed again. Wheel-zoom default (prefs.rs) merged cleanly.
 - **Lost for now:** Vector's "Direct Selection moves/scales whole text and images" patch (upstream rewrote tool lending; never confirmed by the user on screen) and Film's quick presets.
 - Not compiled yet: web build request 10 and desktop-check request 4 (vector, photo, pdf).
+
+## 2026-12-11 — results of the PDF / Photo / Vector update
+- check.yml #4 green: vector, photo, pdf all compile on Windows; licence crate tests pass on Windows and Ubuntu.
+- web.yml #21: photo and pdf built and deployed. **vector failed** in `trunk build`. Cause found by reading the code (logs need sign-in): Trunk's post_build hook runs `cargo xtask web-fonts`, and upstream's `xtask/src/shards.rs` now does `include_str!("../../.github/workflows/ci.yml")`; our import drops `.github`. Fix: keep upstream's `apps/vector/.github/workflows/ci.yml` (nested, GitHub never runs it); `tools/import_upstream.py` restores it automatically.
+- web.yml `trunk build` step now writes the first compiler errors as a public annotation, so failures can be read without signing in.
+- Vector About: community links and the Discussions link removed (`credits.rs::about_info`). Help menu items are still upstream's.
+- Web build request 11 (vector).

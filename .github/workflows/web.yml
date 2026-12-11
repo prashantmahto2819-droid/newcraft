@@ -87,7 +87,15 @@ jobs:
       - name: trunk build
         if: matrix.app != 'film'
         working-directory: apps/${{ matrix.app }}/apps/${{ matrix.crate }}
-        run: trunk build --release
+        run: |
+          set -o pipefail
+          if ! trunk build --release 2>&1 | tee "$RUNNER_TEMP/trunk.log"; then
+            # Logs need a sign-in; annotations are public. Put the first errors there.
+            msg=$(grep -n -m 12 -A 8 -E '^(error|ERROR)|error\[|panicked' "$RUNNER_TEMP/trunk.log" | head -60 | cut -c1-300)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=trunk build::${msg:-see log tail}"
+            exit 1
+          fi
       # Film has no Trunk.toml: upstream builds it with `cargo xtask web` (wasm-bindgen CLI 0.2.129, see apps/film/docs/web.md).
       - name: Film web build (cargo xtask web)
         if: matrix.app == 'film'
