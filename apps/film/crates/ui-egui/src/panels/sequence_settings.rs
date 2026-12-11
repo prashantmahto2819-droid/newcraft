@@ -1,7 +1,7 @@
 //! Hosted forms for sequence settings and new sequences.
 
 use craft::ui::contract::Bind;
-use craft::ui::patterns::form_dialogs::{DialogFields, HostedParamDialog, Param, ParamDialog, ParamKind, ParamResult, ParamTab};
+use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamResult, ParamTab};
 use filmcraft_color::{HlgSdr, WorkingSpace};
 use filmcraft_project::{AudioChannels, SequenceSettings};
 use filmcraft_time::{FrameRate, TimeDisplay};
@@ -29,6 +29,15 @@ const TIMEBASES: [(i64, i64); 15] = [
     (60, 1),
     (120_000, 1001),
     (120, 1),
+];
+/// Tulika: New Sequence quick presets — key, label, width, height, timebase (frames per second).
+const QUICK_PRESETS: [(&str, &str, u32, u32, i64); 6] = [
+    ("reel", "Reel / Shorts 9:16 (1080×1920, 30 fps)", 1080, 1920, 30),
+    ("youtube", "YouTube 16:9 (1920×1080, 30 fps)", 1920, 1080, 30),
+    ("square", "Square post 1:1 (1080×1080, 30 fps)", 1080, 1080, 30),
+    ("portrait", "Portrait post 4:5 (1080×1350, 30 fps)", 1080, 1350, 30),
+    ("podcast", "Podcast 16:9 (1920×1080, 25 fps)", 1920, 1080, 25),
+    ("4k", "4K 16:9 (3840×2160, 30 fps)", 3840, 2160, 30),
 ];
 const SAMPLE_RATES: [u32; 5] = [32_000, 44_100, 48_000, 88_200, 96_000];
 const MIXES: [&str; 4] = ["Stereo", "Mono", "5.1", "Adaptive"];
@@ -236,6 +245,16 @@ struct Owner {
 }
 impl FormOwner for Owner {
     fn edited(&mut self, _app: &mut FilmcraftApp, form: &mut HostedParamDialog, keys: &[String]) {
+        // Tulika: a quick preset fills the frame size and the timebase.
+        let mut keys = keys.to_vec();
+        if keys.iter().any(|k| k == "quickPreset")
+            && let Some(&(_, _, w, h, fps)) = QUICK_PRESETS.iter().find(|p| Some(p.0) == form.fields().text("quickPreset"))
+        {
+            form.set_field("width", FieldValue::Int(i64::from(w)));
+            form.set_field("height", FieldValue::Int(i64::from(h)));
+            form.set_field("timebase", FieldValue::Text(format!("{fps}/1")));
+            keys.push("timebase".into());
+        }
         if keys.iter().any(|k| k == "timebase") {
             let r = parse_rate(form.fields().text("timebase").unwrap_or(""), self.cur.frame_rate);
             self.drop_frame = Some(r.supports_drop_frame());
@@ -300,6 +319,7 @@ fn make_form(app: &mut FilmcraftApp, ctx: &egui::Context, cur: SequenceSettings,
     }
     let mut fields = DialogFields::new();
     fields.set("name", name.clone());
+    fields.set("quickPreset", "custom");
     fields.set("timebase", format!("{}/{}", cur.frame_rate.num, cur.frame_rate.den));
     fields.set(
         "videoDisplay",
@@ -325,7 +345,7 @@ fn make_form(app: &mut FilmcraftApp, ctx: &egui::Context, cur: SequenceSettings,
             "Adaptive" => "—",
             _ => "2",
         };
-        let general = vec![
+        let mut general = vec![
             Param::new("name", tl!("Sequence Name"), ParamKind::text("")),
             fixed("editingMode", tl!("Editing Mode"), tl!("Custom").into()),
             Param::new(
@@ -374,6 +394,12 @@ fn make_form(app: &mut FilmcraftApp, ctx: &egui::Context, cur: SequenceSettings,
             Param::new("linearColor", tl!("Composite in Linear Color"), ParamKind::bool(true)).disabled().tooltip(t(LINEAR).to_string()),
             Param::section_end("previewsEnd"),
         ];
+        if new_sequence {
+            // Tulika: one choice that fills frame size and timebase for the usual destinations.
+            let mut presets: Vec<_> = vec![("custom".to_string(), t("Custom").to_string().into())];
+            presets.extend(QUICK_PRESETS.iter().map(|&(key, label, ..)| (key.to_string(), t(label).to_string().into())));
+            general.insert(1, Param::new("quickPreset", tl!("Quick Preset"), ParamKind::choice(presets, None)));
+        }
         let mut tabs = vec![ParamTab::new(tl!("General"), general).key("general")];
         if new_sequence {
             tabs.push(

@@ -233,3 +233,8 @@ pdf web OK; photo Linux OK. **Not verified:** photo Windows, vector+photo macOS 
 - web.yml `trunk build` step now writes the first compiler errors as a public annotation, so failures can be read without signing in.
 - Vector About: community links and the Discussions link removed (`credits.rs::about_info`). Help menu items are still upstream's.
 - Web build request 11 (vector): web.yml #22 green and deployed (vector wasm e2ce23f9…). All four apps are now on the newest upstream code, on the web and compile-checked on Windows.
+
+## 2026-12-11 — the two changes lost in the update, redone on the new code
+- **Vector, Direct Selection like CorelDRAW's Pick tool:** `crates/engine/src/tooling.rs` — `lends_whole_objects()` (Direct Selection active, only whole point/area type or images selected, no anchors/segments) and `lends_with(mods)` (= Cmd held or that). Every place that asked `mods.cmd` before lending the Selection tool (lent_tool_id, hover_tool_id, hover_tool_at, press_lends_tool, lend_selection_tool, cursor, hover_object) now asks `lends_with`; `lent_tool` returns "selection" for it. So such a selection shows the bounding box, a drag moves it and the corners scale it.
+- **Film, New Sequence quick presets:** `panels/sequence_settings.rs` — upstream's form is declarative now, so the presets are one "Quick Preset" choice (Custom, Reel 9:16, YouTube 16:9, Square 1:1, Portrait 4:5, Podcast 25 fps, 4K) under the name, New Sequence only; `Owner::edited` fills width, height and timebase and then runs the timebase logic.
+- Web build request 12 and desktop-check request 5 (vector, film).

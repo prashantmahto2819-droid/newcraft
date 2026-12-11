@@ -293,10 +293,40 @@ impl Session {
     /// Group Selection, whichever was chosen last (Direct Selection until one is).
     /// Perspective Selection keeps Cmd+Alt drags to copy objects on their perspective plane.
     /// None for the view tools.
+    /// Tulika (CorelDRAW-style): Direct Selection with only whole point/area type or images
+    /// selected (no anchors or segments picked) lends the Selection tool without Cmd, so a drag
+    /// moves the object and its bounding-box corners scale it, as CorelDRAW's Pick tool does.
+    fn lends_whole_objects(&self) -> bool {
+        use vectorcraft_doc::{NodeKind, TextKind};
+        if self.tool.id() != "directSelection" {
+            return false;
+        }
+        let Some(st) = self.active() else { return false };
+        let sel = &st.selection;
+        !sel.objects.is_empty()
+            && sel.anchors.is_empty()
+            && sel.segments.is_empty()
+            && sel.objects.iter().all(|&id| {
+                st.doc.node(id).is_some_and(|n| match &n.kind {
+                    NodeKind::Image(_) => true,
+                    NodeKind::Text(t) => matches!(t.kind, TextKind::Point | TextKind::Area { .. }),
+                    _ => false,
+                })
+            })
+    }
+
+    /// Does a press with `mods` borrow a selection tool: Cmd held, or [`Self::lends_whole_objects`].
+    fn lends_with(&self, mods: &Mods) -> bool {
+        mods.cmd || self.lends_whole_objects()
+    }
+
     fn lent_tool(&self, id: &str, mods: &Mods) -> Option<&'static str> {
         use vectorcraft_tools::catalog::{edits_anchors, is_selection_tool};
         if matches!(id, "hand" | "zoom" | "rotateView") {
             return None;
+        }
+        if id == "directSelection" && !mods.cmd && self.lends_whole_objects() {
+            return Some("selection");
         }
         if id == "directSelection" && mods.cmd {
             return Some(if mods.alt { "groupSelection" } else { "selection" });
@@ -320,7 +350,7 @@ impl Session {
     /// ([`Self::lend_selection_tool`]), as [`Self::cursor`] shows it: the canvas also shows what
     /// that tool shows (Direct Selection with Cmd held shows the bounding box).
     pub fn lent_tool_id(&self, mods: &Mods) -> Option<&'static str> {
-        if !mods.cmd || self.lender.is_some() {
+        if !self.lends_with(mods) || self.lender.is_some() {
             return None;
         }
         self.lent_tool(self.tool.id(), mods)
@@ -343,7 +373,7 @@ impl Session {
     /// asks this while the view moves, when it does not hit-test the art under the pointer.
     pub fn hover_tool_id(&self, mods: &Mods) -> &'static str {
         match self.hovered_lent(mods) {
-            Some(id) if mods.cmd && !mods.space && self.lender.is_none() && !self.tool_editing() && !self.pointer_held => id,
+            Some(id) if self.lends_with(mods) && !mods.space && self.lender.is_none() && !self.tool_editing() && !self.pointer_held => id,
             _ => self.tool.id(),
         }
     }
@@ -403,7 +433,7 @@ impl Session {
     /// active tool. [`Self::hover_tool_id`] then answers the same until the pointer or the keys move.
     pub fn hover_tool_at(&mut self, p: Option<Point>, mods: &Mods, view: ViewInfo) -> &'static str {
         self.note_cmd_held(mods);
-        let lends = mods.cmd && !mods.space && self.lender.is_none() && !self.tool_editing() && !self.pointer_held;
+        let lends = self.lends_with(mods) && !mods.space && self.lender.is_none() && !self.tool_editing() && !self.pointer_held;
         let lent = match p {
             _ if !lends => None,
             Some(p) => self.lent_tool_at(p, mods, view),
@@ -430,7 +460,7 @@ impl Session {
     /// Is the press `ev` lent a selection tool ([`Self::lend_selection_tool`])? The frontend asks
     /// before the press, to tell a gesture of the tool in hand from one of a lent tool.
     pub fn press_lends_tool(&mut self, ev: &PointerEvent, view: ViewInfo) -> bool {
-        ev.kind == PointerKind::Down && ev.mods.cmd && self.lender.is_none() && self.lent_tool_at(ev.pos, &ev.mods, view).is_some()
+        ev.kind == PointerKind::Down && self.lends_with(&ev.mods) && self.lender.is_none() && self.lent_tool_at(ev.pos, &ev.mods, view).is_some()
     }
 
     /// A press with Cmd held (Ctrl elsewhere): the selection tool [`Self::lent_tool_at`] names
@@ -445,7 +475,8 @@ impl Session {
         if ev.kind == PointerKind::Down {
             self.press_lent = None;
         }
-        if (ev.kind != PointerKind::Down && !follow_up) || !ev.mods.cmd || self.lender.is_some() {
+        let whole = !ev.mods.cmd && !follow_up && self.lends_whole_objects();
+        if (ev.kind != PointerKind::Down && !follow_up) || !(ev.mods.cmd || whole) || self.lender.is_some() {
             return Ok((*ev, vec![]));
         }
         // A follow-up goes where the press before it went, whatever that press selected, while the
@@ -1609,7 +1640,7 @@ impl Session {
         self.note_cmd_held(&mods);
         // While an edit is computed, a Cmd press is held for the active tool, which shows it is busy.
         // Cmd pressed once a drag is under way lends nothing, so the tool keeps its pointer.
-        let lends = mods.cmd && self.lender.is_none() && !self.tool_editing() && !self.pointer_held;
+        let lends = self.lends_with(&mods) && self.lender.is_none() && !self.tool_editing() && !self.pointer_held;
         let lent = if lends { self.lent_tool_at(p, &mods, view) } else { None };
         let key = self.hover_key(&mods);
         self.hover_lent = lends.then_some((key, lent));
@@ -1629,7 +1660,7 @@ impl Session {
     /// ([`vectorcraft_tools::Tool::hover_object`]), for Smart Guides › Object Highlighting. None
     /// while Cmd lends a selection tool to the press ([`Self::lent_tool_at`]).
     pub fn hover_object(&mut self, p: Point, mods: Mods, view: ViewInfo) -> Option<NodeId> {
-        if mods.cmd && self.lender.is_none() && !self.tool_editing() && self.lent_tool_at(p, &mods, view).is_some() {
+        if self.lends_with(&mods) && self.lender.is_none() && !self.tool_editing() && self.lent_tool_at(p, &mods, view).is_some() {
             return None;
         }
         self.with_tool_cx(view, |t, cx| t.hover_object(cx, p, mods))
