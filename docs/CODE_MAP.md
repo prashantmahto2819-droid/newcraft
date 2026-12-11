@@ -87,3 +87,6 @@ frame, color, format (.fcproj), text, time, golden, testkit.
 
 - `tools/import_upstream.py <app> <import-commit>` — updates one app to the newest upstream ArtCraft code (rebrand + 3-way merge into main). Import commits are listed in `docs/PROJECT_LOG.md` (2026-12-10).
 - `apps/vector/.github/workflows/ci.yml` — upstream file kept only because Vector's xtask reads it at compile time; not a workflow of this repo.
+
+- `platform/web/js/data/learn.js` — Help Center content (51 Hindi/English tutorials) and the welcome tour steps; `platform/web/js/views/learn.js` — the `#/learn` page, `startTour()`, `maybeTour()` (called after sign-in in `main.js`).
+- Vector Learn panel translations: `apps/vector/crates/ui-egui/src/i18n/hi.tsv` (lesson rows at the end); `panels/learn.rs` looks them up.

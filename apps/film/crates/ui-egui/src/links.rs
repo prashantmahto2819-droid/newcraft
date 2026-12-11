@@ -18,15 +18,15 @@ use craft::ui::text::SelectableText;
 pub const APP: &str = "filmcraft";
 
 /// The Tulika community GitHub Discussions.
-pub const DISCORD: &str = "https://github.com/prashantmahto2819-droid/newcraft/discussions";
+pub const DISCORD: &str = "https://tulika.vividbrandify.com/#/learn";
 /// The Tulika website.
-pub const WEBSITE: &str = "https://github.com/prashantmahto2819-droid/newcraft";
+pub const WEBSITE: &str = "https://tulika.vividbrandify.com";
 /// Tulika Film's page on the Tulika website.
-pub const APP_PAGE: &str = "https://github.com/prashantmahto2819-droid/newcraft/tree/main/apps/film";
+pub const APP_PAGE: &str = "https://tulika.vividbrandify.com";
 /// Tulika Film's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/filmcraft";
+pub const GITHUB: &str = "https://github.com/prashantmahto2819-droid/newcraft";
 /// New issue on Tulika Film's repository.
-pub const ISSUES: &str = "https://github.com/storytold/filmcraft/issues";
+pub const ISSUES: &str = "https://tulika.vividbrandify.com/#/learn";
 /// The Lined Script guide, which the Lined Script's help opens.
 pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob/main/docs/lined-script.md";
 
@@ -164,8 +164,9 @@ mod tests {
 
     #[test]
     fn urls_follow_the_artcraft_scheme() {
-        assert_eq!(APP_PAGE, format!("{WEBSITE}/apps/{APP}"));
-        assert_eq!(GITHUB, format!("https://github.com/storytold/{APP}"));
+        // Tulika: the app page is the Tulika site, the source is the newcraft repository.
+        assert_eq!(APP_PAGE, WEBSITE);
+        assert!(GITHUB.ends_with("/newcraft"));
         assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
         assert_eq!(url_for("help.discord"), Some(DISCORD));
         assert_eq!(url_for("help.nope"), None);

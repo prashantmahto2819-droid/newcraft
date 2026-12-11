@@ -249,6 +249,7 @@ with sync_playwright() as p:
     ok(Image.open(grab(".tool .btnrow .primary >> nth=1")).size == (3508, 2480), "certificate PNG 3508x2480")
     # ---- cloud mode (mock supabase)
     c = b.new_page(viewport={"width": 390, "height": 780}); c.on("pageerror", lambda e: errs.append(str(e)))
+    c.add_init_script("localStorage.setItem('tulika-tour-done','1')")  # the welcome tour has its own test
     c.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body='window.TULIKA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"k"}'))
     c.route("https://esm.sh/**", lambda r: r.fulfill(content_type="text/javascript", body=MOCK))
     c.goto(U); c.wait_for_selector(".login"); c.screenshot(path=f"{OUT}/login_mobile.png")
@@ -265,6 +266,7 @@ with sync_playwright() as p:
     ok(c.locator(".admindevs .chip").count() == 1, "admin page shows the registered device")
     # ---- sign-up form: name + mobile + email + password, with checks
     s1 = b.new_page(viewport={"width": 390, "height": 780}); s1.on("pageerror", lambda e: errs.append(str(e)))
+    s1.add_init_script("localStorage.setItem('tulika-tour-done','1')")  # the welcome tour has its own test
     s1.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body='window.TULIKA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"k"}'))
     s1.route("https://esm.sh/**", lambda r: r.fulfill(content_type="text/javascript", body=MOCK))
     s1.goto(U); s1.wait_for_selector(".login"); s1.click("#go-signup"); s1.wait_for_selector("#signup")
@@ -276,16 +278,40 @@ with sync_playwright() as p:
     su = s1.evaluate("() => window.__su")
     ok(su and su["options"]["data"] == {"name": "Ramesh Kumar", "phone": "+919876543210"} and su["email"] == "r@b.c", "sign-up sends name and +91 mobile number with the account")
     c3 = b.new_page(viewport={"width": 390, "height": 780}); c3.on("pageerror", lambda e: errs.append(str(e)))
+    c3.add_init_script("localStorage.setItem('tulika-tour-done','1')")  # the welcome tour has its own test
     c3.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body='window.TULIKA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"k"}'))
     c3.route("https://esm.sh/**", lambda r: r.fulfill(content_type="text/javascript", body=MOCK))
     c3.goto(U); c3.wait_for_selector(".login"); c3.fill("input[type=email]", "limit@b.c"); c3.fill("input[type=password]", "secret12"); c3.click(".login .primary"); c3.wait_for_selector("#waiting")
     ok("limit" in c3.locator("#waiting h1").inner_text().lower() or "सीमा" in c3.locator("#waiting h1").inner_text(), "an account over its device limit is stopped")
     c2 = b.new_page(viewport={"width": 390, "height": 780}); c2.on("pageerror", lambda e: errs.append(str(e)))
+    c2.add_init_script("localStorage.setItem('tulika-tour-done','1')")  # the welcome tour has its own test
     c2.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body='window.TULIKA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"k"}'))
     c2.route("https://esm.sh/**", lambda r: r.fulfill(content_type="text/javascript", body=MOCK))
     c2.goto(U); c2.wait_for_selector(".login"); c2.fill("input[type=email]", "pending@b.c"); c2.fill("input[type=password]", "secret12"); c2.click(".login .primary"); c2.wait_for_selector("#waiting")
     ok(c2.locator(".tabbar").count() == 0 and c2.locator(".sidebar").count() == 0, "pending account sees only the waiting screen")
     c2.goto(U + "#/projects"); c2.wait_for_timeout(300); ok(c2.locator(".pcard").count() == 0 and c2.locator("#main").count() == 0, "pending account cannot open pages by URL")
+    # ---- Help Center (#/learn) and the welcome tour
+    lp = b.new_page(viewport={"width": 1280, "height": 860}); lp.on("pageerror", lambda e: errs.append(str(e)))
+    lp.goto(U + "?demo#/learn"); lp.wait_for_selector(".learnbar"); lp.wait_for_timeout(200)
+    ok(lp.locator("#main a.tile").count() == 51, "learn: 51 tutorials listed")
+    lp.fill(".learnbar input", "GST"); lp.wait_for_timeout(150); ok(1 <= lp.locator("#main a.tile").count() <= 3, "learn: search narrows the list")
+    lp.fill(".learnbar input", ""); lp.locator(".learnbar .chip", has_text="Film").first.click() if lp.locator(".learnbar .chip", has_text="Film").count() else lp.locator(".learnbar .chip").nth(5).click()
+    lp.wait_for_timeout(150); ok(lp.locator("#main a.tile").count() == 3, "learn: section chip filters")
+    lp.goto(U + "?demo#/learn/v-select"); lp.wait_for_selector("ol.steps"); ok(lp.locator("ol.steps li").count() == 4 and lp.locator("ol.steps kbd").count() >= 2, "learn: lesson shows steps with keys")
+    lp.screenshot(path=f"{OUT}/learn_lesson.png")
+    lp.goto(U + "?demo#/learn/tool-qr"); lp.wait_for_selector("ol.steps"); ok(lp.locator(".lesson a.primary").get_attribute("href") == "#/tools/qr", "learn: Try it opens the tool")
+    lp.goto(U + "?demo#/home"); lp.wait_for_selector(".sidebar"); ok(lp.locator("a[href='#/learn']").count() >= 2, "learn: reachable from sidebar and home")
+    lp.goto(U + "?demo#/settings"); lp.wait_for_timeout(300); lp.locator("button", has_text="टूर").or_(lp.locator("button", has_text="tour")).first.click(); lp.wait_for_selector(".tour")
+    n = 0
+    while lp.locator(".tour").count() and n < 8: lp.locator(".modal-foot .primary").click(); lp.wait_for_timeout(120); n += 1
+    ok(n == 5, f"tour: 5 steps then closes ({n})")
+    lp.goto(U + "?demo#/learn"); lp.wait_for_selector(".learnbar"); lp.screenshot(path=f"{OUT}/learn.png", full_page=False)
+    t1 = b.new_page(viewport={"width": 390, "height": 780}); t1.on("pageerror", lambda e: errs.append(str(e)))
+    t1.route("**/config.js", lambda r: r.fulfill(content_type="text/javascript", body='window.TULIKA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"k"}'))
+    t1.route("https://esm.sh/**", lambda r: r.fulfill(content_type="text/javascript", body=MOCK))
+    t1.goto(U); t1.wait_for_selector(".login"); t1.fill("input[type=email]", "a@b.c"); t1.fill("input[type=password]", "secret12"); t1.click(".login .primary"); t1.wait_for_selector(".tabbar")
+    t1.wait_for_selector(".tour", timeout=4000); ok(True, "tour opens after the first sign-in"); t1.screenshot(path=f"{OUT}/tour_mobile.png")
+    t1.locator(".modal-foot button", has_text="छोड़ें").or_(t1.locator(".modal-foot button", has_text="Skip")).first.click(); t1.wait_for_timeout(200); ok(t1.locator(".tour").count() == 0 and t1.evaluate("localStorage.getItem('tulika-tour-done')") == "1", "tour skipped and remembered")
     b.close()
 bad = [e for e in errs if "esm.sh" not in e]; ok(not bad, "no page errors " + str(bad[:3]))
 sys.exit(1 if fails else 0)

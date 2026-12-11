@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 /// The app's name in Tulika URLs (`github.com/prashantmahto2819-droid/newcraft/apps/{APP}`, `github.com/storytold/{APP}`).
 pub const APP: &str = "pdfcraft";
 
-pub const DISCORD: &str = "https://github.com/prashantmahto2819-droid/newcraft/discussions";
-pub const WEBSITE: &str = "https://github.com/prashantmahto2819-droid/newcraft";
-pub const APP_PAGE: &str = "https://github.com/prashantmahto2819-droid/newcraft/tree/main/apps/pdf";
-pub const GITHUB: &str = "https://github.com/storytold/pdfcraft";
+pub const DISCORD: &str = "https://tulika.vividbrandify.com/#/learn";
+pub const WEBSITE: &str = "https://tulika.vividbrandify.com";
+pub const APP_PAGE: &str = "https://tulika.vividbrandify.com";
+pub const GITHUB: &str = "https://github.com/prashantmahto2819-droid/newcraft";
 
 /// A link and the registry command that opens it.
 #[derive(Clone, Copy, Debug)]

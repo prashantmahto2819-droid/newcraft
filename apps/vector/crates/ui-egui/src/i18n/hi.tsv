@@ -10662,3 +10662,53 @@ theme	Appearance	अपीयरेंस
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	मूल फ़ाइल इसमें एडिट करें:
 file-filter	Applications	ऐप्स
+	Best of Tulika Vector	तूलिका वेक्टर की ख़ास बातें
+	Draw and color a shape	आकार बनाइए और रंग भरिए
+	Choose the [Rectangle tool] in the toolbar.	टूलबार में [रेक्टेंगल टूल] चुनिए।
+	Drag on the artboard to draw a rectangle.	आयत बनाने के लिए आर्टबोर्ड पर खींचिए।
+	With the rectangle still selected, click a color in the Swatches panel to fill it.	आयत चुना रहते हुए स्वॉचेस पैनल में कोई रंग क्लिक कीजिए, आयत उस रंग से भर जाएगा।
+	Click the Stroke box under the tools, then click another swatch to color the outline.	टूल्स के नीचे स्ट्रोक बॉक्स क्लिक कीजिए, फिर किनारे को रंगने के लिए दूसरा रंग क्लिक कीजिए।
+	Combine shapes into one	कई आकारों को एक बनाइए
+	Choose the [Ellipse tool] and draw two circles that overlap.	[एलिप्स टूल] चुनकर दो गोले बनाइए जो एक-दूसरे पर चढ़े हों।
+	Choose the [Selection tool] and drag across both circles to select them.	[सिलेक्शन टूल] चुनकर दोनों गोलों के ऊपर से खींचिए ताकि दोनों चुने जाएँ।
+	Choose the [Shape Builder tool] and drag across the parts you want to merge.	[शेप बिल्डर टूल] चुनकर उन हिस्सों पर खींचिए जिन्हें जोड़ना है।
+	Add a headline	शीर्षक लिखिए
+	Choose the [Type tool] and click on the artboard.	[टाइप टूल] चुनकर आर्टबोर्ड पर क्लिक कीजिए।
+	Type a few words, then press Escape to finish.	कुछ शब्द लिखिए, फिर ख़त्म करने के लिए Escape दबाइए।
+	Pick a font and a size in the Character panel.	कैरेक्टर पैनल में फ़ॉन्ट और साइज़ चुनिए।
+	Draw and build	बनाना और जोड़ना
+	Draw paths with the Pen	पेन से पाथ बनाइए
+	Choose the [Pen tool].	[पेन टूल] चुनिए।
+	Click to place corner points, or drag to pull out a curve.	कोने वाले पॉइंट के लिए क्लिक कीजिए, मोड़ के लिए क्लिक करके खींचिए।
+	Click the first point again to close the shape, or press Enter to leave it open.	आकार बंद करने के लिए पहले पॉइंट पर फिर क्लिक कीजिए, या खुला छोड़ने के लिए Enter दबाइए।
+	Draw smooth curves	चिकने मोड़ बनाइए
+	Choose the [Curvature tool].	[वक्रता टूल] चुनिए।
+	Click to place points: the path bends smoothly through each one.	क्लिक करके पॉइंट रखिए: पाथ हर पॉइंट से होकर आराम से मुड़ता जाएगा।
+	Choose the [Direct Selection tool] and drag a point to reshape the curve.	[डायरेक्ट सिलेक्शन टूल] चुनकर किसी पॉइंट को खींचिए, मोड़ का आकार बदल जाएगा।
+	Sketch with the Pencil	पेंसिल से स्केच कीजिए
+	Choose the [Pencil tool].	[पेंसिल टूल] चुनिए।
+	Drag to draw a freehand line.	हाथ से रेखा बनाने के लिए खींचिए।
+	Choose the [Smooth tool] and drag along the line to even it out.	[चिकना टूल] चुनकर रेखा के साथ-साथ खींचिए, रेखा सीधी-सुथरी हो जाएगी।
+	Apply color	रंग लगाइए
+	Fill and stroke	फ़िल और स्ट्रोक
+	Select an object with the [Selection tool].	[सिलेक्शन टूल] से कोई चीज़ चुनिए।
+	Click the Fill box under the tools, then pick a color in the Color panel.	टूल्स के नीचे फ़िल बॉक्स क्लिक कीजिए, फिर रंग पैनल में कोई रंग चुनिए।
+	Click the double arrow beside the boxes to swap the fill and the stroke.	फ़िल और स्ट्रोक आपस में बदलने के लिए बॉक्स के पास वाले दोहरे तीर पर क्लिक कीजिए।
+	Add a gradient	ग्रेडिएंट लगाइए
+	Choose the [Gradient tool] and click the object to give it a gradient.	[ग्रेडिएंट टूल] चुनकर चीज़ पर क्लिक कीजिए, उसमें ग्रेडिएंट लग जाएगा।
+	Drag across the object to set the gradient's direction and length.	ग्रेडिएंट की दिशा और लंबाई तय करने के लिए चीज़ के ऊपर से खींचिए।
+	Copy colors from other art	दूसरी चीज़ से रंग उठाइए
+	Select the object to color with the [Selection tool].	जिस चीज़ को रंगना है उसे [सिलेक्शन टूल] से चुनिए।
+	Choose the [Eyedropper tool] and click the art whose colors you want.	[आईड्रॉपर टूल] चुनकर उस चीज़ पर क्लिक कीजिए जिसका रंग चाहिए।
+	Set type	टेक्स्ट सजाइए
+	Flow text into a shape	आकार के अंदर टेक्स्ट भरिए
+	Draw a rectangle for the text to fill with the [Rectangle tool].	[रेक्टेंगल टूल] से एक आयत बनाइए जिसमें टेक्स्ट भरेगा।
+	Choose the [Area Type tool] and click the rectangle's edge.	[एरिया टाइप टूल] चुनकर आयत के किनारे पर क्लिक कीजिए।
+	Type or paste your text: it wraps inside the shape.	टेक्स्ट लिखिए या चिपकाइए: वह आकार के अंदर अपने आप अगली पंक्ति में जाता रहेगा।
+	Type along a path	पाथ के साथ टेक्स्ट लिखिए
+	Draw a curved path with the [Pen tool].	[पेन टूल] से एक मुड़ा हुआ पाथ बनाइए।
+	Choose the [Type on a Path tool] and click the path.	[पाथ पर टाइप टूल] चुनकर पाथ पर क्लिक कीजिए।
+	Type your text: it follows the path.	टेक्स्ट लिखिए: वह पाथ के साथ-साथ चलेगा।
+	Turn type into shapes	टेक्स्ट को आकार में बदलिए
+	Select a text object with the [Selection tool].	[सिलेक्शन टूल] से टेक्स्ट चुनिए।
+	Choose Type › Create Outlines to turn its letters into paths.	अक्षरों को पाथ में बदलने के लिए टाइप › आउटलाइन बनाएँ चुनिए।

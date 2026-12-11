@@ -19,5 +19,5 @@ export async function render(ctx) {
       h("aside.side",
         h("section.card", h("div.card-head", h("h2", t("storage"))), h("div.meter", h("i", { style: { width: Math.max(2, pct) + "%" } })),
           h("small", `${bytes(usage.bytes)} / ${bytes(usage.limit)} ${t("storage_used")} · ${ctx.projects.length} ${t("nav_projects")}`)),
-        h("section.card", h("div.card-head", h("h2", t("whats_new"))), h("ul.tips", [t("tip1"), t("tip2"), t("tip3")].map((x) => h("li", icon("wand", 16), x)))))));
+        h("section.card", h("div.card-head", h("h2", t("whats_new"))), h("ul.tips", [t("tip1"), t("tip2"), t("tip3")].map((x) => h("li", icon("wand", 16), x))), h("a.primary", { href: "#/learn", style: { marginTop: "10px" } }, icon("book", 18), t("learn_open"))))));
 }

@@ -7,8 +7,8 @@ use super::{CommandSpec, Result, always, cmd};
 
 /// The app's id on github.com/prashantmahto2819-droid/newcraft and GitHub.
 pub const APP_ID: &str = "vectorcraft";
-pub const DISCORD_URL: &str = "https://github.com/prashantmahto2819-droid/newcraft/discussions";
-pub const WEBSITE_URL: &str = "https://github.com/prashantmahto2819-droid/newcraft";
+pub const DISCORD_URL: &str = "https://tulika.vividbrandify.com/#/learn";
+pub const WEBSITE_URL: &str = "https://tulika.vividbrandify.com";
 
 /// This app's page on the website.
 pub fn app_page_url() -> String {

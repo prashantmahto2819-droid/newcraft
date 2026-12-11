@@ -6,12 +6,12 @@ use serde_json::{Value, json};
 
 use crate::PhotocraftApp;
 
-pub const DISCORD: &str = "https://github.com/prashantmahto2819-droid/newcraft/discussions";
-pub const ARTCRAFT_WEBSITE: &str = "https://github.com/prashantmahto2819-droid/newcraft";
-pub const APP_PAGE: &str = "https://github.com/prashantmahto2819-droid/newcraft/tree/main/apps/photo";
-pub const TUTORIALS: &str = "https://github.com/prashantmahto2819-droid/newcraft/tutorials";
-pub const GITHUB: &str = "https://github.com/storytold/photocraft";
-pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+pub const DISCORD: &str = "https://tulika.vividbrandify.com/#/learn";
+pub const ARTCRAFT_WEBSITE: &str = "https://tulika.vividbrandify.com";
+pub const APP_PAGE: &str = "https://tulika.vividbrandify.com";
+pub const TUTORIALS: &str = "https://tulika.vividbrandify.com/#/learn";
+pub const GITHUB: &str = "https://github.com/prashantmahto2819-droid/newcraft";
+pub const ISSUES: &str = "https://tulika.vividbrandify.com/#/learn";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 pub const COMMANDS: &[(&str, &str)] =

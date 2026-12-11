@@ -119,3 +119,10 @@ a.primary,a.ghost{text-decoration:none}
 .adminlist{display:flex;flex-direction:column;gap:10px}.adminrow{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr auto;gap:12px;align-items:end}.adminwho{display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center}.adminwho b{overflow:hidden;text-overflow:ellipsis}.adminrow[data-status=pending]{border-color:var(--accent,#14b8a6)}
 @media(max-width:820px){.adminrow{grid-template-columns:1fr}}
 .admindevs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-top:1px solid var(--line);padding-top:10px}
+
+/* Help Center (#/learn) and welcome tour */
+.learnbar{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}.learnbar input{max-width:520px}
+ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;font-size:1.02rem;line-height:1.55}ol.steps li::marker{font-weight:800;color:var(--accent,#6366f1)}
+.tipbox{margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--panel2);border-left:4px solid #f59e0b}.tipbox p{margin:6px 0 0}
+.lesson .btnrow{margin-top:14px}
+.tour p{font-size:1.05rem;line-height:1.6;margin:0 0 14px}.tourdots{display:flex;gap:6px;justify-content:center}.tourdots span{width:8px;height:8px;border-radius:99px;background:var(--line)}.tourdots span.on{background:var(--accent,#6366f1);width:22px}

@@ -4,9 +4,9 @@ import { t, getLang } from "./i18n.js";
 import { importFiles, newProjectModal } from "./views/shared.js";
 import { applyTheme, getTheme, shortcutsModal } from "./views/settings.js";
 
-const ROUTES = { home: ["nav_home", "home"], projects: ["nav_projects", "folder"], templates: ["nav_templates", "grid"], brand: ["nav_brand", "palette"], tools: ["nav_tools", "wand"], downloads: ["nav_downloads", "download"], settings: ["nav_settings", "settings"] };
+const ROUTES = { home: ["nav_home", "home"], projects: ["nav_projects", "folder"], templates: ["nav_templates", "grid"], brand: ["nav_brand", "palette"], tools: ["nav_tools", "wand"], learn: ["nav_learn", "book"], downloads: ["nav_downloads", "download"], settings: ["nav_settings", "settings"] };
 const HIDDEN = { editor: ["nav_templates", "grid"], admin: ["nav_admin", "settings"], link: ["nav_link", "settings"] };
-const KEYS = { h: "home", p: "projects", t: "templates", b: "brand", x: "tools", d: "downloads", s: "settings" };
+const KEYS = { h: "home", p: "projects", t: "templates", b: "brand", x: "tools", l: "learn", d: "downloads", s: "settings" };
 const ctx = { store: null, user: null, projects: [], refresh, rerender, relayout };
 let root, main, route = "home";
 
@@ -141,6 +141,7 @@ async function start() {
     if (!ctx.access.ok) return waitingView(ctx.access);
     try { const d = await ctx.store.registerDevice(); if (d && d.ok === false && d.reason === "device_limit") return waitingView({ ...ctx.access, ...d }); ctx.devices = d; } catch (e) { console.error(e); }
     buildShell(); await refresh();
+    if (ctx.store.mode === "cloud") import("./views/learn.js").then((m) => m.maybeTour()).catch(() => {});
   };
   const { user } = await ctx.store.init(); ctx.store.onAuth((u) => boot(u)); await boot(user);
   const q = new URLSearchParams(location.search); if (q.get("new")) newProjectModal(ctx, { app: q.get("new") });

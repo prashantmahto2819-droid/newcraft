@@ -2,7 +2,7 @@
 const D = {
   hi: {
     nav_tools: "टूल्स", magic_link: "ईमेल लिंक से लॉगिन", app_name: "तूलिका", tagline: "आपका अपना रचनात्मक ऐप सूट",
-    nav_home: "होम", nav_projects: "प्रोजेक्ट", nav_templates: "टेम्पलेट", nav_brand: "ब्रांड किट", nav_downloads: "डाउनलोड", nav_settings: "सेटिंग", nav_admin: "यूज़र और मंज़ूरी", nav_link: "डिवाइस जोड़ें",
+    nav_home: "होम", nav_projects: "प्रोजेक्ट", nav_templates: "टेम्पलेट", nav_brand: "ब्रांड किट", nav_downloads: "डाउनलोड", nav_settings: "सेटिंग", nav_admin: "यूज़र और मंज़ूरी", nav_link: "डिवाइस जोड़ें", nav_learn: "सीखें", learn_card: "हर ऐप और टूल के हिंदी ट्यूटोरियल", learn_open: "ट्यूटोरियल देखें",
     hello: "नमस्ते", hello_sub: "आज क्या बनाना है?", new_project: "नया प्रोजेक्ट", create: "बनाएँ", cancel: "रद्द करें", save: "सेव करें", delete: "हटाएँ", rename: "नाम बदलें", open_app: "ऐप खोलें", download: "डाउनलोड", upload: "फ़ाइल अपलोड", duplicate: "कॉपी बनाएँ",
     recent: "हाल के प्रोजेक्ट", all_projects: "सभी प्रोजेक्ट", see_all: "सब देखें", apps: "ऐप", search_ph: "प्रोजेक्ट खोजें…  ( / )", sort_updated: "हाल में बदले", sort_name: "नाम", sort_size: "साइज़", sort_created: "बनाए गए",
     all: "सभी", favorites: "पसंदीदा", empty_projects: "अभी कोई प्रोजेक्ट नहीं है", empty_projects_sub: "ऊपर 'नया प्रोजेक्ट' दबाइए, या कोई फ़ाइल यहाँ खींचकर छोड़िए।", empty_search: "इस खोज में कुछ नहीं मिला",
@@ -17,12 +17,12 @@ const D = {
     mode_demo: "डेमो मोड: डेटा सिर्फ़ इसी ब्राउज़र में रहेगा", mode_cloud: "क्लाउड: Supabase से जुड़ा",
     login_title: "लॉगिन करें", email: "ईमेल", password: "पासवर्ड", sign_in: "लॉगिन", sign_up: "नया खाता", forgot: "पासवर्ड भूल गए?", magic: "ईमेल लिंक से लॉगिन", check_email: "अपना ईमेल देखिए", reset_sent: "रीसेट लिंक भेज दिया गया", signup_done: "खाता बन गया। ईमेल की पुष्टि करें (अगर चालू है)।", try_demo: "बिना लॉगिन आज़माएँ (डेमो)",
     deleted: "हटा दिया", created: "बन गया", saved: "सेव हो गया", uploaded: "अपलोड हो गया", error: "कुछ गड़बड़ हुई", confirm_delete: "क्या आप इसे हमेशा के लिए हटाना चाहते हैं?", too_big_demo: "डेमो मोड में 1.5 MB तक की फ़ाइल रख सकते हैं", offline: "ऑफ़लाइन", updated: "अपडेट", size: "साइज़", app: "ऐप",
-    drop_here: "फ़ाइल यहाँ छोड़िए", unknown_type: "यह फ़ाइल किस ऐप की है, पहचान नहीं पाया", help_keys: "/ खोज · n नया · g फिर h/p/t/b/d/s पेज · ? मदद",
+    drop_here: "फ़ाइल यहाँ छोड़िए", unknown_type: "यह फ़ाइल किस ऐप की है, पहचान नहीं पाया", help_keys: "/ खोज · n नया · g फिर h/p/t/b/l/d/s पेज · ? मदद",
     whats_new: "नया क्या है", tip1: "फ़ाइल को सीधे इस पेज पर खींचकर छोड़ दीजिए, प्रोजेक्ट अपने आप बन जाएगा।", tip2: "ब्रांड किट में फ़ोटो से रंग निकाल सकते हैं।", tip3: "टेम्पलेट में फ्लेक्स, विज़िटिंग कार्ड और शोक पत्र के साइज़ मिलेंगे।",
   },
   en: {
     nav_tools: "Tools", magic_link: "Email me a login link", app_name: "Tulika", tagline: "Your own creative app suite",
-    nav_home: "Home", nav_projects: "Projects", nav_templates: "Templates", nav_brand: "Brand kits", nav_downloads: "Downloads", nav_settings: "Settings", nav_admin: "Users & approval", nav_link: "Link a device",
+    nav_home: "Home", nav_projects: "Projects", nav_templates: "Templates", nav_brand: "Brand kits", nav_downloads: "Downloads", nav_settings: "Settings", nav_admin: "Users & approval", nav_link: "Link a device", nav_learn: "Learn", learn_card: "Step-by-step tutorials for every app and tool", learn_open: "Open tutorials",
     hello: "Hello", hello_sub: "What will you create today?", new_project: "New project", create: "Create", cancel: "Cancel", save: "Save", delete: "Delete", rename: "Rename", open_app: "Open app", download: "Download", upload: "Upload file", duplicate: "Duplicate",
     recent: "Recent projects", all_projects: "All projects", see_all: "See all", apps: "Apps", search_ph: "Search projects…  ( / )", sort_updated: "Recently updated", sort_name: "Name", sort_size: "Size", sort_created: "Created",
     all: "All", favorites: "Favorites", empty_projects: "No projects yet", empty_projects_sub: "Press “New project”, or drag a file onto this page.", empty_search: "Nothing matches this search",
@@ -37,7 +37,7 @@ const D = {
     mode_demo: "Demo mode: data stays in this browser only", mode_cloud: "Cloud: connected to Supabase",
     login_title: "Sign in", email: "Email", password: "Password", sign_in: "Sign in", sign_up: "Create account", forgot: "Forgot password?", magic: "Email me a login link", check_email: "Check your email", reset_sent: "Reset link sent", signup_done: "Account created. Confirm your email if required.", try_demo: "Try without signing in (demo)",
     deleted: "Deleted", created: "Created", saved: "Saved", uploaded: "Uploaded", error: "Something went wrong", confirm_delete: "Delete this permanently?", too_big_demo: "Demo mode keeps files up to 1.5 MB", offline: "Offline", updated: "Updated", size: "Size", app: "App",
-    drop_here: "Drop file here", unknown_type: "Could not tell which app this file belongs to", help_keys: "/ search · n new · g then h/p/t/b/d/s pages · ? help",
+    drop_here: "Drop file here", unknown_type: "Could not tell which app this file belongs to", help_keys: "/ search · n new · g then h/p/t/b/l/d/s pages · ? help",
     whats_new: "What's new", tip1: "Drag a file onto this page and a project is created for it.", tip2: "Brand kits can pull colours from a photo.", tip3: "Templates include flex banner, visiting card and condolence-letter sizes.",
   },
 };
