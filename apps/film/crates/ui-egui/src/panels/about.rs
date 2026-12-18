@@ -105,7 +105,7 @@ pub(crate) fn info() -> AboutInfo {
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the Tulika GitHub Discussions").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+    .community(AboutLink::new(tl!("Tulika Help & Tutorials").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
         AboutLink::new("github.com/prashantmahto2819-droid/newcraft", links::WEBSITE).icon(globe()),
         AboutLink::new(tl!("Tulika Film on github.com/prashantmahto2819-droid/newcraft").to_owned(), links::APP_PAGE).icon(globe()),

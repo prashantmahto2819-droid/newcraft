@@ -32,7 +32,7 @@ pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the Tulika GitHub Discussions…", DISCORD),
+    ("help.discord", "Tulika Help & Tutorials…", DISCORD),
     ("help.website", "Tulika Website", WEBSITE),
     ("help.appPage", "Tulika Film on github.com/prashantmahto2819-droid/newcraft", APP_PAGE),
     ("help.github", "Tulika Film on GitHub", GITHUB),
@@ -62,6 +62,7 @@ pub fn menu_hint(command: &str) -> Option<String> {
         match command {
             "help.revealLogFiles" => tl!("Saves this session's log and shows it in your file manager."),
             "help.systemCompatibilityReport" => tl!("Shows a report on this computer."),
+            "help.systemInfo" => tl!("Shows this computer's details to copy into a bug report."),
             "app.about" => tl!("Shows the version, community links and credits in a Tulika Film window."),
             "app.checkForUpdates" => tl!("Looks for a newer Tulika Film release and offers to update."),
             _ => return None,
