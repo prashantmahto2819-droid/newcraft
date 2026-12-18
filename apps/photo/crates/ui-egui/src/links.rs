@@ -12,6 +12,9 @@ pub const APP_PAGE: &str = "https://github.com/prashantmahto2819-droid/newcraft/
 pub const TUTORIALS: &str = "https://github.com/prashantmahto2819-droid/newcraft/tutorials";
 pub const GITHUB: &str = "https://github.com/storytold/photocraft";
 pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+/// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
+/// Classic gradient's Smart Object alert opens with Learn More (#12584).
+pub const SMART_OBJECT_HELP: &str = "https://github.com/prashantmahto2819-droid/newcraft/docs/photocraft/guides/paint-on-a-smart-object";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 pub const COMMANDS: &[(&str, &str)] =
@@ -40,6 +43,15 @@ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
     let template = "Opened {url}";
     app.ui.status = crate::i18n::fmt(tl!(template), &[("url", url)]);
     json!({"url": url})
+}
+
+/// Open a saved local file through the platform `open_url` service (no-op when unset, as on
+/// the web), reporting a failure in the status bar without failing the save.
+pub fn open_file(app: &mut PhotocraftApp, path: &str) {
+    let Some(open_url) = app.services.open_url.as_ref() else { return };
+    if let Err(e) = open_url(path) {
+        app.ui.status = e;
+    }
 }
 
 #[cfg(test)]
