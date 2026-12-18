@@ -1,7 +1,7 @@
 {
   "id": "vectorcraft",
   "name": "Tulika Vector",
-  "upgradeCode": "1A5DFCA3-DD55-46B5-AA64-EFB9A5BB6F13",
+  "upgradeCode": "CBBBB72B-E8CC-4F98-B0BE-B45CBF4BCBE0",
   "sources": [
     "vectorcraft.wxs"
   ],
@@ -15,7 +15,8 @@
   ],
   "payloads": [
     "vectorcraft-cli.exe",
-    "vectorcraft.exe"
+    "vectorcraft.exe",
+    "vectorcraft_thumbnail_handler.dll"
   ],
   "registry": [
     [
@@ -35,6 +36,42 @@
       "Software\\Tulika Vector",
       "DesktopShortcut",
       "#1"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{1971F5DA-D761-4655-AB25-6B3825BD1748}",
+      "",
+      "Tulika Vector document thumbnail handler"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{1971F5DA-D761-4655-AB25-6B3825BD1748}\\InprocServer32",
+      "",
+      "[#ThumbnailHandlerDll]"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{1971F5DA-D761-4655-AB25-6B3825BD1748}\\InprocServer32",
+      "ThreadingModel",
+      "Apartment"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.vectorcraft\\ShellEx\\{e357fccd-a995-4576-b01f-234630154e96}",
+      "",
+      "{1971F5DA-D761-4655-AB25-6B3825BD1748}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.drawcraft\\ShellEx\\{e357fccd-a995-4576-b01f-234630154e96}",
+      "",
+      "{1971F5DA-D761-4655-AB25-6B3825BD1748}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.vctemplate\\ShellEx\\{e357fccd-a995-4576-b01f-234630154e96}",
+      "",
+      "{1971F5DA-D761-4655-AB25-6B3825BD1748}"
     ]
   ],
   "mode": "dualScope"

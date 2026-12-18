@@ -19,9 +19,6 @@ const TEMPLATES: [&str; 6] = ["Letter", "A4", "Web 1920×1080", "Phone 390×844"
 /// custom size and units. No preset in `TEMPLATES` has this name.
 const NEW_DIALOG_CARD: &str = "file.newDialog";
 
-/// The icons of the three `community::link_urls` links, in their order.
-const LINK_ICONS: [&str; 3] = ["globe", "external-link", "git-branch"];
-
 /// The Learn cards across a full-width column, and across a narrower one.
 const FOUR: &[ColumnWidth] = &[ColumnWidth::fill(1.0); 4];
 const TWO: &[ColumnWidth] = &[ColumnWidth::fill(1.0); 2];
@@ -40,7 +37,8 @@ pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
         .filter_map(|name| vectorcraft_engine::cmd::newdoc::find(&app.session, name))
         .map(|s| Template::new(s.name.clone(), s.name.clone(), s.size_label()).page(s.width, s.height))
         .collect();
-    templates.push(Template::new(NEW_DIALOG_CARD, tl!("More Settings"), tl!("Custom size and units")));
+    // The card shows an upright page, as Letter's does; the dialog it opens sets the size.
+    templates.push(Template::new(NEW_DIALOG_CARD, tl!("More Settings"), tl!("Custom size and units")).page(612.0, 792.0));
     // Tulika: no community links on Home.
     let links: Vec<StartLink> = Vec::new();
     let _ = LINK_ICONS;
@@ -66,7 +64,6 @@ pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
         .templates(&templates)
         .templates_title(tl!("Quickly start a new file"))
         .links(&links)
-        .links_title(tl!("Community"))
         .section(StartPlace::AfterSections, |ui, _| learn(ui, &mut pressed));
     let out = with_env(&mut child, set_env, |ui| start.show(ui));
     for action in out.actions {
@@ -105,7 +102,10 @@ fn run_action(app: &mut VectorcraftApp, action: StartAction) {
         StartAction::UseTemplate(name) if name == NEW_DIALOG_CARD => run(app, "file.newDialog", json!({})),
         StartAction::UseTemplate(name) => run(app, "file.new", json!({ "preset": name })),
         StartAction::ClearRecent => run(app, "file.clearRecent", json!({})),
-        StartAction::RemoveRecent(path) => app.ui.recent_files.retain(|recent| std::path::Path::new(recent) != path),
+        StartAction::RemoveRecent(path) => {
+            app.ui.recent_files.retain(|recent| std::path::Path::new(recent) != path);
+            app.ui.recent_keys.retain(|recent, _| std::path::Path::new(recent) != path);
+        }
         StartAction::RevealRecent(path) => {
             // PLAN: `io::export` is a private module of `io`; `reveal_path` needs a re-export from io.rs (unowned).
             if let Err(e) = crate::io::export::reveal_path(app, &path.to_string_lossy()) {
