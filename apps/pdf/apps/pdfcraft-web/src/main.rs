@@ -239,7 +239,8 @@ mod host {
         pub fn listen(&self, opens: IntakeSender) {
             self.host.listen(move |message| {
                 if let Message::Open { name, data } = message {
-                    queue_open(&name, &data, &opens);
+                    // Tulika: craft-libs now sends the name as Option<String>; no name reads as "document".
+                    queue_open(name.as_deref().unwrap_or("document"), &data, &opens);
                 }
             });
         }
