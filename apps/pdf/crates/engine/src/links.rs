@@ -22,9 +22,9 @@ pub struct Link {
     pub icon: &'static str,
 }
 
-/// In the order they are shown. GitHub Discussions comes first: it is where people get help fastest.
+/// In the order they are shown. Tulika: the first link opens the Tulika Help Center.
 pub const LINKS: &[Link] = &[
-    Link { command: "help.discord", label: "Join the Tulika GitHub Discussions", url: DISCORD, icon: "messages-square" },
+    Link { command: "help.discord", label: "Tulika Help & Tutorials", url: DISCORD, icon: "messages-square" },
     Link { command: "help.app_page", label: "Tulika PDF web page", url: APP_PAGE, icon: "globe" },
     Link { command: "help.github", label: "Tulika PDF on GitHub", url: GITHUB, icon: "code-xml" },
     Link { command: "help.website", label: "Tulika website", url: WEBSITE, icon: "open" },

@@ -478,7 +478,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
-    c("help.discord", "Join the Tulika GitHub Discussions", HELP, None, Nothing, "messages-square"),
+    c("help.discord", "Tulika Help & Tutorials", HELP, None, Nothing, "messages-square"),
     c("help.app_page", "Tulika PDF web page", HELP, None, Nothing, "globe"),
     c("help.github", "Tulika PDF on GitHub", HELP, None, Nothing, "code-xml"),
     c("help.website", "Tulika website", HELP, None, Nothing, "open"),

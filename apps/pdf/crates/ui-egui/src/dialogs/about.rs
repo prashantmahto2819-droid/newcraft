@@ -34,7 +34,7 @@ fn info(version: Option<&str>) -> AboutInfo {
             .iter()
             .enumerate()
             .map(|(i, l)| {
-                let label = if i == 0 { tl!("Join our GitHub Discussions") } else { tl!(l.label) };
+                let label = if i == 0 { tl!("Tulika Help & Tutorials") } else { tl!(l.label) };
                 AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
             })
             .chain(std::iter::once(copy)),
