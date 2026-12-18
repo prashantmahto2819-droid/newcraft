@@ -1,4 +1,4 @@
-use craft::behavior::{ColumnWidth, IconId};
+use craft::behavior::ColumnWidth;
 use craft::i18n::WordSet as _;
 use craft::ui::buttons::{Link, LinkLook};
 use craft::ui::contract::{Bind, Gap, Pad, Props as _, Show as _, ShowContainer as _, clicked};
@@ -41,7 +41,6 @@ pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
     templates.push(Template::new(NEW_DIALOG_CARD, tl!("More Settings"), tl!("Custom size and units")).page(612.0, 792.0));
     // Tulika: no community links on Home.
     let links: Vec<StartLink> = Vec::new();
-    let _ = LINK_ICONS;
     let mut pressed = None;
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::top_down(egui::Align::Min)));
     let words = recent_words(app.ui_language());
