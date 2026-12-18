@@ -95,7 +95,7 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, c
     }
     let version = if nightly { nightly_about_version(&version, commit) } else { version };
     AboutInfo::new(crate::os_window::name_for(identity), tl!("Tulika Photo — an open-source, native image editor written in Rust."), version)
-        .community(AboutLink::new(tl!("Join us on GitHub Discussions"), crate::links::DISCORD))
+        .community(AboutLink::new(tl!("Tulika Help & Tutorials"), crate::links::DISCORD))
         .links(links)
         .built_with("egui · wgpu · photocraft-engine")
 }
