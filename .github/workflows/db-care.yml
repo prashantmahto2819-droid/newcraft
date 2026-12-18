@@ -1,0 +1,65 @@
+# Keeps the Supabase project awake and backs it up.
+# - ping (daily): one small read through the REST API, so a free-plan project does not pause for lack of use.
+#   If the project is down or paused the job fails, and GitHub mails the repository owner.
+# - backup (daily, only once the secrets below exist): pg_dump through the Supabase *session pooler* (GitHub runners
+#   have no IPv6, the direct db.* host is IPv6-only), gzip, encrypt with a passphrase (gpg AES256), and put it in the
+#   private R2 bucket `tulika-backups`: one file per weekday (7 rolling) plus one per month.
+#   Secrets: SUPABASE_DB_URL (Session pooler connection string with the database password),
+#            BACKUP_PASSPHRASE (any long sentence; needed to open a backup: gpg -d file.sql.gz.gpg | gunzip > db.sql),
+#            CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (already used by the deploy).
+name: Database care (keep-alive + backup)
+on:
+  schedule:
+    - cron: "41 20 * * *"   # 02:11 IST
+  workflow_dispatch:
+  push:                     # a change to this file runs it once, to check it
+    branches: [main]
+    paths: [".github/workflows/db-care.yml"]
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          url="${SUPABASE_URL:-https://xgxxgjkdtnrmitrjrzuc.supabase.co}"
+          key="${SUPABASE_ANON_KEY:-sb_publishable_uTDxPFjCgS8faf9wOVpoxg_6j-Jdj7U}"
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/r -w '%{http_code}' -H "apikey: $key" "$url/rest/v1/profiles?select=id&limit=1")
+            echo "try $i: HTTP $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 60   # a paused project may be waking up
+          done
+          echo "::error title=Supabase not answering::HTTP $code. Open https://supabase.com/dashboard/project/xgxxgjkdtnrmitrjrzuc and press Restore/Resume."
+          exit 1
+  backup:
+    runs-on: ubuntu-latest
+    needs: ping
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip until the backup secrets are set
+        if: env.DB_URL == '' || env.PASS == ''
+        run: |
+          echo "::notice::Backup is off: add SUPABASE_DB_URL and BACKUP_PASSPHRASE in the repository secrets."
+      - name: Dump, encrypt, upload
+        if: env.DB_URL != '' && env.PASS != ''
+        run: |
+          set -euo pipefail
+          day=$(date -u +%a); month=$(date -u +%Y-%m)
+          docker run --rm -e DB_URL postgres:17 sh -c 'pg_dump --no-owner --no-privileges --schema=public --schema=auth "$DB_URL"' | gzip -9 > db.sql.gz
+          echo "dump: $(stat -c %s db.sql.gz) bytes"
+          [ "$(stat -c %s db.sql.gz)" -gt 1000 ] || { echo "::error::dump looks empty"; exit 1; }
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o db.sql.gz.gpg db.sql.gz
+          WR="npx --yes wrangler@3.90.0"
+          $WR r2 bucket create tulika-backups 2>&1 | tail -1 || true
+          $WR r2 object put "tulika-backups/daily/db-$day.sql.gz.gpg" --file db.sql.gz.gpg --content-type application/octet-stream
+          $WR r2 object put "tulika-backups/monthly/db-$month.sql.gz.gpg" --file db.sql.gz.gpg --content-type application/octet-stream
+          echo "::notice::Backup stored: daily/db-$day and monthly/db-$month (encrypted)"

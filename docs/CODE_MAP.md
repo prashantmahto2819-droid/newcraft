@@ -90,3 +90,6 @@ frame, color, format (.fcproj), text, time, golden, testkit.
 
 - `platform/web/js/data/learn.js` — Help Center content (51 Hindi/English tutorials) and the welcome tour steps; `platform/web/js/views/learn.js` — the `#/learn` page, `startTour()`, `maybeTour()` (called after sign-in in `main.js`).
 - Vector Learn panel translations: `apps/vector/crates/ui-egui/src/i18n/hi.tsv` (lesson rows at the end); `panels/learn.rs` looks them up.
+- `.github/workflows/db-care.yml` — daily Supabase keep-alive ping and encrypted backup to R2 `tulika-backups`.
+- Update source of each desktop app: `apps/<a>/crates/ui-egui/src/lib.rs` `UPDATE_APP` (`repo` = our repository).
+- Later upstream updates: `tools/import_upstream.py <app> upstream-<app> <work-dir>` (the last snapshot branch is the base).
