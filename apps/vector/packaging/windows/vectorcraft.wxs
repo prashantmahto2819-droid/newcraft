@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Tulika Vector" Manufacturer="Tulika project" Version="$(var.Version)" UpgradeCode="1A5DFCA3-DD55-46B5-AA64-EFB9A5BB6F13" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+  <Package Name="Tulika Vector" Manufacturer="Tulika project" Version="$(var.Version)" UpgradeCode="CBBBB72B-E8CC-4F98-B0BE-B45CBF4BCBE0" Scope="perUserOrMachine" Compressed="yes" Language="1033">
     <SummaryInformation Description="Tulika Vector vector illustration app" Manufacturer="Tulika project" />
     <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
@@ -16,7 +16,9 @@
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="CraftSuiteFolder" Name="Tulika">
-        <Directory Id="INSTALLFOLDER" Name="Tulika Vector" />
+        <Directory Id="INSTALLFOLDER" Name="Tulika Vector">
+          <Directory Id="VectorcraftFontsFolder" Name="fonts" />
+        </Directory>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
@@ -27,6 +29,7 @@
     <Feature Id="Main" Title="Tulika Vector" Level="1">
       <ComponentGroupRef Id="VectorcraftFiles" />
       <ComponentGroupRef Id="PdfDocumentation" />
+      <ComponentGroupRef Id="FontFiles" />
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
 
@@ -85,6 +88,10 @@
     <ComponentGroup Id="PdfDocumentation" Directory="INSTALLFOLDER">
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
+    <!-- The fonts both programs read from the fonts folder beside them (cargo xtask font-folder). -->
+    <ComponentGroup Id="FontFiles" Directory="VectorcraftFontsFolder">
+      <Files Include="$(var.FontsDir)\**" />
+    </ComponentGroup>
     <ComponentGroup Id="VectorcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="VectorcraftApp" Guid="0E8C6C5E-DE4A-4E1D-9DB0-44E8E38C2103">
         <File Id="VectorcraftExe" Source="$(var.BinDir)\vectorcraft.exe" KeyPath="yes">
@@ -97,6 +104,20 @@
 
       <Component Id="VectorcraftCli">
         <File Id="VectorcraftCliExe" Source="$(var.BinDir)\vectorcraft-cli.exe" KeyPath="yes" />
+      </Component>
+
+      <!-- The Explorer thumbnail handler for documents and templates, registered with the values
+           its DllRegisterServer writes (apps/vectorcraft-thumbnail-handler, registry_values), under
+           Software\Classes of the installation's scope. It runs vectorcraft-cli.exe from its own
+           folder. Uninstalling removes the values. -->
+      <Component Id="VectorcraftThumbnailHandler">
+        <File Id="ThumbnailHandlerDll" Source="$(var.BinDir)\vectorcraft_thumbnail_handler.dll" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{1971F5DA-D761-4655-AB25-6B3825BD1748}" Value="Tulika Vector document thumbnail handler" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{1971F5DA-D761-4655-AB25-6B3825BD1748}\InprocServer32" Value="[#ThumbnailHandlerDll]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{1971F5DA-D761-4655-AB25-6B3825BD1748}\InprocServer32" Name="ThreadingModel" Value="Apartment" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.vectorcraft\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" Value="{1971F5DA-D761-4655-AB25-6B3825BD1748}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.drawcraft\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" Value="{1971F5DA-D761-4655-AB25-6B3825BD1748}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.vctemplate\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}" Value="{1971F5DA-D761-4655-AB25-6B3825BD1748}" Type="string" />
       </Component>
     </ComponentGroup>
 
