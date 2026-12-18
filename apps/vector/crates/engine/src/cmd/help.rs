@@ -19,7 +19,7 @@ pub fn app_page_url() -> String {
 
 /// This app's source repository.
 pub fn github_url() -> String {
-    format!("https://github.com/storytold/{APP_ID}")
+    "https://github.com/prashantmahto2819-droid/newcraft".to_string()
 }
 
 pub fn specs() -> Vec<CommandSpec> {

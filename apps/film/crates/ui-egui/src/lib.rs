@@ -10,6 +10,10 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
+    // Tulika: releases (and installers) come only from Tulika's own repository, never upstream's, so an update
+    // can not replace Tulika with the original app.
+    name: "Tulika Film",
+    repo: "prashantmahto2819-droid/newcraft",
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/in.tulika.film.png")),
     accent: Some([0x8b, 0x5c, 0xf6]),
     ..craft::update::suite::FILMCRAFT
