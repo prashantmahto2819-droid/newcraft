@@ -79,4 +79,13 @@ jobs:
           key: check
       - name: cargo check
         working-directory: apps/${{ matrix.app }}
-        run: cargo check -p ${{ matrix.pkg }}
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! cargo check -p ${{ matrix.pkg }} 2>&1 | tee "$RUNNER_TEMP/check.log"; then
+            # Logs need a sign-in; annotations are public. Put the first errors there.
+            msg=$(grep -n -m 12 -A 10 -E '^error|panicked' "$RUNNER_TEMP/check.log" | head -80 | cut -c1-300)
+            msg="${msg//'%'/'%25'}"; msg="${msg//$'\r'/}"; msg="${msg//$'\n'/'%0A'}"
+            echo "::error title=cargo check ${{ matrix.app }}::${msg:-see log tail}"
+            exit 1
+          fi

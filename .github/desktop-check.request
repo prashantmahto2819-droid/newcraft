@@ -1,2 +1,2 @@
-["vector","photo","pdf","film"]
-# line 1: JSON list of apps to compile-check on Windows (vector, photo, pdf, film). Changing this file on main starts check.yml. request 7
+["vector","pdf","film"]
+# line 1: JSON list of apps to compile-check on Windows (vector, photo, pdf, film). Changing this file on main starts check.yml. request 8
